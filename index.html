@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Planner — Muhamed Karčić</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Ambient dark background glows -->
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-3" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Toast notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Auth / Landing Screen (visible when signed out) -->
+  <main id="auth-view" class="auth-view">
+    <section class="auth-card float-box" style="--float-delay: 0s;">
+      <div class="brand-badge">
+        <span class="brand-dot"></span>
+        Softversko inženjerstvo • 3. seminarski rad
+      </div>
+
+      <div class="auth-logo">
+        <div class="logo-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="17" rx="3"></rect>
+            <path d="M8 2v4M16 2v4M3 10h18"></path>
+            <path d="m9 15 2 2 4-4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Student Planner</h1>
+          <p class="subtitle">Raspored sati, rokovi i podsjetnici</p>
+        </div>
+      </div>
+
+      <p class="auth-description">
+        Centralni pregled svih školskih obaveza, rokova i rasporeda sati na jednom mjestu.
+        Prijavi se kako bi pristupio/la svom zaštićenom kontrolnom panelu i statistici napretka.
+      </p>
+
+      <div class="auth-features">
+        <div class="feature-pill">
+          <span class="pill-icon">✓</span> Obaveze i check lista
+        </div>
+        <div class="feature-pill">
+          <span class="pill-icon">◷</span> Rokovi i podsjetnici
+        </div>
+        <div class="feature-pill">
+          <span class="pill-icon">▦</span> Raspored sati
+        </div>
+        <div class="feature-pill">
+          <span class="pill-icon">◎</span> Statistika napretka
+        </div>
+      </div>
+
+      <div id="config-warning" class="config-warning" hidden>
+        <strong>Firebase nije konfigurisan:</strong> Otvori <code>firebase-config.js</code>
+        i unesi podatke svog Firebase projekta kako bi Google prijava radila.
+      </div>
+
+      <div id="auth-error" class="auth-error" hidden></div>
+
+      <div class="auth-actions">
+        <button id="google-btn" class="btn btn-google" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.58-5.17 3.58-8.83z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.13 0-5.78-2.11-6.73-4.95H1.26v3.11A12 12 0 0 0 12 24z"/>
+            <path fill="#FBBC05" d="M5.27 14.3a7.22 7.22 0 0 1 0-4.6V6.59H1.26a12 12 0 0 0 0 10.82l4.01-3.11z"/>
+            <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.6 4.58 1.79l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.26 6.59l4.01 3.11c.95-2.84 3.6-4.95 6.73-4.95z"/>
+          </svg>
+          <span>Prijavi se putem Googlea</span>
+        </button>
+      </div>
+
+      <p class="auth-meta">
+        Izradio <strong>Muhamed Karčić</strong> • Zaštićeni sadržaj dostupan samo nakon prijave
+      </p>
+    </section>
+  </main>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="spinner" aria-hidden="true"></div>
+    <span>Provjera prijave...</span>
+  </div>
+
+  <!-- Protected Dashboard (visible only after Firebase Auth sign-in) -->
+  <div id="app-view" class="app-shell" hidden>
+    <!-- Top Header Box -->
+    <header class="topbar float-box" style="--float-delay: 0s;">
+      <div class="topbar-left">
+        <div class="logo-icon logo-icon-sm" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="17" rx="3"></rect>
+            <path d="M8 2v4M16 2v4M3 10h18"></path>
+            <path d="m9 15 2 2 4-4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="topbar-title">Student Planner</h1>
+          <p id="current-date" class="topbar-subtitle"></p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div id="sync-status" class="sync-badge" title="Status sinhronizacije podataka">
+          <span class="sync-dot"></span>
+          <span id="sync-label">Povezano</span>
+        </div>
+
+        <div id="user-info" class="user-chip">
+          <img id="user-avatar" class="user-avatar" src="" alt="Avatar korisnika" hidden />
+          <div id="user-initials" class="user-initials" aria-hidden="true">MK</div>
+          <div class="user-details">
+            <span id="user-name" class="user-name">Korisnik</span>
+            <span id="user-email" class="user-email">email@example.com</span>
+          </div>
+        </div>
+
+        <button id="logout-btn" class="btn btn-logout" type="button">Odjava</button>
+      </div>
+    </header>
+
+    <!-- Main Statistic Window Grid (15px gap) -->
+    <main class="dashboard-grid">
+      <!-- KPI Row: 4 Floating Stat Boxes -->
+      <section class="stats-row" aria-label="Statistika obaveza">
+        <article class="stat-card float-box" style="--float-delay: 0.2s;">
+          <div class="stat-header">
+            <span class="stat-label">Ukupno obaveza</span>
+            <span class="stat-icon icon-indigo" aria-hidden="true">▤</span>
+          </div>
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-foot" id="stat-active-sub">0 aktivnih</div>
+        </article>
+
+        <article class="stat-card float-box" style="--float-delay: 0.6s;">
+          <div class="stat-header">
+            <span class="stat-label">Završeno</span>
+            <span class="stat-icon icon-emerald" aria-hidden="true">✓</span>
+          </div>
+          <div class="stat-value" id="stat-completed">0</div>
+          <div class="stat-foot" id="stat-percent-sub">0% ispunjeno</div>
+        </article>
+
+        <article class="stat-card float-box" style="--float-delay: 1.0s;">
+          <div class="stat-header">
+            <span class="stat-label">Uskoro ističe</span>
+            <span class="stat-icon icon-amber" aria-hidden="true">!</span>
+          </div>
+          <div class="stat-value" id="stat-due-soon">0</div>
+          <div class="stat-foot" id="stat-overdue-sub">U naredna 3 dana</div>
+        </article>
+
+        <article class="stat-card float-box" style="--float-delay: 1.4s;">
+          <div class="stat-header">
+            <span class="stat-label">Današnji sati</span>
+            <span class="stat-icon icon-cyan" aria-hidden="true">◷</span>
+          </div>
+          <div class="stat-value" id="stat-classes-today">0</div>
+          <div class="stat-foot" id="stat-today-name">Danas</div>
+        </article>
+      </section>
+
+      <!-- Main Focus: Tasks & Deadlines -->
+      <section class="panel panel-tasks float-box" style="--float-delay: 0.4s;" aria-labelledby="tasks-heading">
+        <div class="panel-header">
+          <div>
+            <h2 id="tasks-heading">Obaveze i rokovi</h2>
+            <p class="panel-subtitle">Unesi obavezu, označi kao završeno i prati napredak u realnom vremenu</p>
+          </div>
+          <span class="badge-counter" id="tasks-pending-badge">0 preostalo</span>
+        </div>
+
+        <!-- Add Task Form -->
+        <form id="task-form" class="task-form" autocomplete="off">
+          <div class="form-row-main">
+            <input
+              id="task-title"
+              class="input"
+              type="text"
+              placeholder="Nova obaveza (npr. Završi seminarski rad iz baze podataka)"
+              maxlength="120"
+              required
+            />
+            <button class="btn btn-primary" type="submit">+ Dodaj</button>
+          </div>
+
+          <div class="form-row-meta">
+            <input
+              id="task-subject"
+              class="input input-sm"
+              type="text"
+              placeholder="Predmet (npr. Softversko inž.)"
+              maxlength="40"
+            />
+            <input
+              id="task-due"
+              class="input input-sm"
+              type="date"
+              aria-label="Rok završetka"
+            />
+            <select id="task-type" class="input input-sm" aria-label="Tip obaveze">
+              <option value="obaveza">Obaveza</option>
+              <option value="rok">Rok</option>
+              <option value="podsjetnik">Podsjetnik</option>
+            </select>
+            <select id="task-priority" class="input input-sm" aria-label="Prioritet">
+              <option value="medium">Srednji prioritet</option>
+              <option value="high">Visok prioritet</option>
+              <option value="low">Nizak prioritet</option>
+            </select>
+          </div>
+        </form>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+          <div class="filter-tabs" role="tablist" aria-label="Filter obaveza">
+            <button class="tab-btn active" type="button" data-filter="all">Sve</button>
+            <button class="tab-btn" type="button" data-filter="active">Aktivne</button>
+            <button class="tab-btn" type="button" data-filter="completed">Završene</button>
+            <button class="tab-btn" type="button" data-filter="rok">Rokovi</button>
+            <button class="tab-btn" type="button" data-filter="podsjetnik">Podsjetnici</button>
+          </div>
+          <input
+            id="task-search"
+            class="input input-sm search-input"
+            type="search"
+            placeholder="Pretraži obaveze..."
+            aria-label="Pretraži obaveze"
+          />
+        </div>
+
+        <!-- Tasks List -->
+        <ul id="task-list" class="task-list" aria-live="polite"></ul>
+
+        <div id="tasks-empty" class="empty-state" hidden>
+          <div class="empty-icon">✓</div>
+          <p>Nema obaveza za odabrani filter.</p>
+          <span>Dodaj novu obavezu iznad kako bi počeo/la planiranje.</span>
+        </div>
+
+        <div class="panel-footer-actions">
+          <span id="tasks-summary-text" class="muted-text">0 od 0 završeno</span>
+          <button id="clear-completed-btn" class="btn-link" type="button">
+            Očisti završene
+          </button>
+        </div>
+      </section>
+
+      <!-- Side Column: Progress Statistics & Reminders -->
+      <aside class="side-column">
+        <!-- Statistic Window Progress Card -->
+        <section class="panel panel-progress float-box" style="--float-delay: 0.8s;" aria-labelledby="progress-heading">
+          <div class="panel-header">
+            <h2 id="progress-heading">Statistika napretka</h2>
+          </div>
+
+          <div class="progress-ring-wrap">
+            <svg class="progress-ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="progress-ring-track" cx="60" cy="60" r="50"></circle>
+              <circle class="progress-ring-fill" id="progress-ring-fill" cx="60" cy="60" r="50"></circle>
+            </svg>
+            <div class="progress-ring-center">
+              <span id="progress-percent" class="progress-percent">0%</span>
+              <span class="progress-label">završeno</span>
+            </div>
+          </div>
+
+          <div class="breakdown-list">
+            <div class="breakdown-item">
+              <div class="breakdown-head">
+                <span>Obaveze</span>
+                <span id="bar-obaveza-label">0/0</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-indigo" id="bar-obaveza" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="breakdown-item">
+              <div class="breakdown-head">
+                <span>Rokovi</span>
+                <span id="bar-rok-label">0/0</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-rose" id="bar-rok" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div class="breakdown-item">
+              <div class="breakdown-head">
+                <span>Podsjetnici</span>
+                <span id="bar-podsjetnik-label">0/0</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill bar-cyan" id="bar-podsjetnik" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reminders Card -->
+        <section class="panel panel-reminders float-box" style="--float-delay: 1.2s;" aria-labelledby="reminders-heading">
+          <div class="panel-header">
+            <h2 id="reminders-heading">Podsjetnici i hitni rokovi</h2>
+          </div>
+
+          <form id="reminder-form" class="reminder-form" autocomplete="off">
+            <input
+              id="reminder-title"
+              class="input input-sm"
+              type="text"
+              placeholder="Brzi podsjetnik..."
+              maxlength="80"
+              required
+            />
+            <input
+              id="reminder-due"
+              class="input input-sm"
+              type="date"
+              aria-label="Datum podsjetnika"
+            />
+            <button class="btn btn-primary btn-sm" type="submit">+</button>
+          </form>
+
+          <ul id="reminders-list" class="reminders-list"></ul>
+          <p id="reminders-empty" class="empty-mini" hidden>Nema hitnih podsjetnika.</p>
+        </section>
+      </aside>
+
+      <!-- Full-width Schedule Panel -->
+      <section class="panel panel-schedule float-box" style="--float-delay: 1.1s;" aria-labelledby="schedule-heading">
+        <div class="panel-header schedule-header">
+          <div>
+            <h2 id="schedule-heading">Raspored sati</h2>
+            <p class="panel-subtitle">Odaberi dan i upravljaj svojim časovima</p>
+          </div>
+          <div class="day-tabs" id="day-tabs" role="tablist" aria-label="Dani u sedmici">
+            <button class="day-btn" type="button" data-day="1">Pon</button>
+            <button class="day-btn" type="button" data-day="2">Uto</button>
+            <button class="day-btn" type="button" data-day="3">Sri</button>
+            <button class="day-btn" type="button" data-day="4">Čet</button>
+            <button class="day-btn" type="button" data-day="5">Pet</button>
+          </div>
+        </div>
+
+        <form id="schedule-form" class="schedule-form" autocomplete="off">
+          <input
+            id="class-time"
+            class="input input-sm"
+            type="time"
+            aria-label="Vrijeme časa"
+            required
+          />
+          <input
+            id="class-subject"
+            class="input input-sm"
+            type="text"
+            placeholder="Predmet (npr. Matematika)"
+            maxlength="40"
+            required
+          />
+          <input
+            id="class-room"
+            class="input input-sm"
+            type="text"
+            placeholder="Kabinet / napomena (npr. 204)"
+            maxlength="25"
+          />
+          <button class="btn btn-primary btn-sm" type="submit">+ Dodaj čas</button>
+        </form>
+
+        <div id="schedule-list" class="schedule-grid"></div>
+        <div id="schedule-empty" class="empty-mini" hidden>
+          Nema unesenih sati za ovaj dan. Dodaj čas iznad.
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      Student Planner • Izradio <strong>Muhamed Karčić</strong> • 3. seminarski rad – Softversko inženjerstvo
+    </footer>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

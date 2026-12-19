@@ -7,16 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Ambient dark background glows -->
-  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
-  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
-  <div class="bg-orb bg-orb-3" aria-hidden="true"></div>
   <div class="bg-grid" aria-hidden="true"></div>
 
   <!-- Toast notifications -->
@@ -25,14 +21,9 @@
   <!-- Auth / Landing Screen (visible when signed out) -->
   <main id="auth-view" class="auth-view">
     <section class="auth-card float-box" style="--float-delay: 0s;">
-      <div class="brand-badge">
-        <span class="brand-dot"></span>
-        Softversko inženjerstvo • 3. seminarski rad
-      </div>
-
       <div class="auth-logo">
         <div class="logo-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <rect x="3" y="4" width="18" height="17" rx="3"></rect>
             <path d="M8 2v4M16 2v4M3 10h18"></path>
             <path d="m9 15 2 2 4-4"></path>
@@ -45,28 +36,12 @@
       </div>
 
       <p class="auth-description">
-        Centralni pregled svih školskih obaveza, rokova i rasporeda sati na jednom mjestu.
-        Prijavi se kako bi pristupio/la svom zaštićenom kontrolnom panelu i statistici napretka.
+        Organizuj obaveze, prati rokove i upravljaj rasporedom sati na jednom preglednom mjestu.
       </p>
-
-      <div class="auth-features">
-        <div class="feature-pill">
-          <span class="pill-icon">✓</span> Obaveze i check lista
-        </div>
-        <div class="feature-pill">
-          <span class="pill-icon">◷</span> Rokovi i podsjetnici
-        </div>
-        <div class="feature-pill">
-          <span class="pill-icon">▦</span> Raspored sati
-        </div>
-        <div class="feature-pill">
-          <span class="pill-icon">◎</span> Statistika napretka
-        </div>
-      </div>
 
       <div id="config-warning" class="config-warning" hidden>
         <strong>Firebase nije konfigurisan:</strong> Otvori <code>firebase-config.js</code>
-        i unesi podatke svog Firebase projekta kako bi Google prijava radila.
+        i unesi podatke svog Firebase projekta.
       </div>
 
       <div id="auth-error" class="auth-error" hidden></div>
@@ -83,16 +58,14 @@
         </button>
       </div>
 
-      <p class="auth-meta">
-        Izradio <strong>Muhamed Karčić</strong> • Zaštićeni sadržaj dostupan samo nakon prijave
-      </p>
+      <p class="auth-meta">Muhamed Karčić</p>
     </section>
   </main>
 
   <!-- Loading Overlay -->
   <div id="loading-overlay" class="loading-overlay">
     <div class="spinner" aria-hidden="true"></div>
-    <span>Provjera prijave...</span>
+    <span>Učitavanje...</span>
   </div>
 
   <!-- Protected Dashboard (visible only after Firebase Auth sign-in) -->
@@ -101,7 +74,7 @@
     <header class="topbar float-box" style="--float-delay: 0s;">
       <div class="topbar-left">
         <div class="logo-icon logo-icon-sm" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <rect x="3" y="4" width="18" height="17" rx="3"></rect>
             <path d="M8 2v4M16 2v4M3 10h18"></path>
             <path d="m9 15 2 2 4-4"></path>
@@ -137,37 +110,25 @@
       <!-- KPI Row: 4 Floating Stat Boxes -->
       <section class="stats-row" aria-label="Statistika obaveza">
         <article class="stat-card float-box" style="--float-delay: 0.2s;">
-          <div class="stat-header">
-            <span class="stat-label">Ukupno obaveza</span>
-            <span class="stat-icon icon-indigo" aria-hidden="true">▤</span>
-          </div>
+          <span class="stat-label">Ukupno obaveza</span>
           <div class="stat-value" id="stat-total">0</div>
           <div class="stat-foot" id="stat-active-sub">0 aktivnih</div>
         </article>
 
         <article class="stat-card float-box" style="--float-delay: 0.6s;">
-          <div class="stat-header">
-            <span class="stat-label">Završeno</span>
-            <span class="stat-icon icon-emerald" aria-hidden="true">✓</span>
-          </div>
-          <div class="stat-value" id="stat-completed">0</div>
+          <span class="stat-label">Završeno</span>
+          <div class="stat-value stat-value-emerald" id="stat-completed">0</div>
           <div class="stat-foot" id="stat-percent-sub">0% ispunjeno</div>
         </article>
 
         <article class="stat-card float-box" style="--float-delay: 1.0s;">
-          <div class="stat-header">
-            <span class="stat-label">Uskoro ističe</span>
-            <span class="stat-icon icon-amber" aria-hidden="true">!</span>
-          </div>
-          <div class="stat-value" id="stat-due-soon">0</div>
+          <span class="stat-label">Uskoro ističe</span>
+          <div class="stat-value stat-value-amber" id="stat-due-soon">0</div>
           <div class="stat-foot" id="stat-overdue-sub">U naredna 3 dana</div>
         </article>
 
         <article class="stat-card float-box" style="--float-delay: 1.4s;">
-          <div class="stat-header">
-            <span class="stat-label">Današnji sati</span>
-            <span class="stat-icon icon-cyan" aria-hidden="true">◷</span>
-          </div>
+          <span class="stat-label">Današnji sati</span>
           <div class="stat-value" id="stat-classes-today">0</div>
           <div class="stat-foot" id="stat-today-name">Danas</div>
         </article>
@@ -178,7 +139,6 @@
         <div class="panel-header">
           <div>
             <h2 id="tasks-heading">Obaveze i rokovi</h2>
-            <p class="panel-subtitle">Unesi obavezu, označi kao završeno i prati napredak u realnom vremenu</p>
           </div>
           <span class="badge-counter" id="tasks-pending-badge">0 preostalo</span>
         </div>
@@ -190,11 +150,11 @@
               id="task-title"
               class="input"
               type="text"
-              placeholder="Nova obaveza (npr. Završi seminarski rad iz baze podataka)"
+              placeholder="Nova obaveza..."
               maxlength="120"
               required
             />
-            <button class="btn btn-primary" type="submit">+ Dodaj</button>
+            <button class="btn btn-primary" type="submit">Dodaj</button>
           </div>
 
           <div class="form-row-meta">
@@ -202,7 +162,7 @@
               id="task-subject"
               class="input input-sm"
               type="text"
-              placeholder="Predmet (npr. Softversko inž.)"
+              placeholder="Predmet"
               maxlength="40"
             />
             <input
@@ -237,7 +197,7 @@
             id="task-search"
             class="input input-sm search-input"
             type="search"
-            placeholder="Pretraži obaveze..."
+            placeholder="Pretraga..."
             aria-label="Pretraži obaveze"
           />
         </div>
@@ -246,9 +206,8 @@
         <ul id="task-list" class="task-list" aria-live="polite"></ul>
 
         <div id="tasks-empty" class="empty-state" hidden>
-          <div class="empty-icon">✓</div>
           <p>Nema obaveza za odabrani filter.</p>
-          <span>Dodaj novu obavezu iznad kako bi počeo/la planiranje.</span>
+          <span>Dodaj novu obavezu iznad.</span>
         </div>
 
         <div class="panel-footer-actions">
@@ -314,7 +273,7 @@
         <!-- Reminders Card -->
         <section class="panel panel-reminders float-box" style="--float-delay: 1.2s;" aria-labelledby="reminders-heading">
           <div class="panel-header">
-            <h2 id="reminders-heading">Podsjetnici i hitni rokovi</h2>
+            <h2 id="reminders-heading">Podsjetnici</h2>
           </div>
 
           <form id="reminder-form" class="reminder-form" autocomplete="off">
@@ -345,7 +304,6 @@
         <div class="panel-header schedule-header">
           <div>
             <h2 id="schedule-heading">Raspored sati</h2>
-            <p class="panel-subtitle">Odaberi dan i upravljaj svojim časovima</p>
           </div>
           <div class="day-tabs" id="day-tabs" role="tablist" aria-label="Dani u sedmici">
             <button class="day-btn" type="button" data-day="1">Pon</button>
@@ -368,7 +326,7 @@
             id="class-subject"
             class="input input-sm"
             type="text"
-            placeholder="Predmet (npr. Matematika)"
+            placeholder="Predmet"
             maxlength="40"
             required
           />
@@ -376,21 +334,21 @@
             id="class-room"
             class="input input-sm"
             type="text"
-            placeholder="Kabinet / napomena (npr. 204)"
+            placeholder="Kabinet"
             maxlength="25"
           />
-          <button class="btn btn-primary btn-sm" type="submit">+ Dodaj čas</button>
+          <button class="btn btn-primary btn-sm" type="submit">Dodaj čas</button>
         </form>
 
         <div id="schedule-list" class="schedule-grid"></div>
         <div id="schedule-empty" class="empty-mini" hidden>
-          Nema unesenih sati za ovaj dan. Dodaj čas iznad.
+          Nema unesenih sati za ovaj dan.
         </div>
       </section>
     </main>
 
     <footer class="app-footer">
-      Student Planner • Izradio <strong>Muhamed Karčić</strong> • 3. seminarski rad – Softversko inženjerstvo
+      Student Planner • <strong>Muhamed Karčić</strong>
     </footer>
   </div>
 

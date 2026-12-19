@@ -387,7 +387,7 @@ function buildDefaultData() {
     tasks: [
       {
         id: createId(),
-        title: "Predati 3. seminarski rad na GitHub + dodati collaboratora",
+        title: "Završiti projekt iz Softverskog inženjerstva",
         subject: "Softversko inž.",
         due: tomorrow,
         type: "rok",

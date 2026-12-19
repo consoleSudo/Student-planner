@@ -53,7 +53,8 @@ Zaštićeni sadržaj je dostupan isključivo nakon uspješne prijave.
 8. Otvori `http://localhost:5500` u pregledniku.
 
 ## Live verzija
-- **Live link:** _[Ovdje upiši link na Firebase Hosting ili GitHub Pages nakon objave]_
+- **Live link (GitHub Pages):** https://consolesudo.github.io/Student-planner/
+- **GitHub repozitorij:** https://github.com/consoleSudo/Student-planner
 
 ## Napomena za predaju
 - Collaborator na GitHub repozitoriju: `gebiuslab.ba@gmail.com`

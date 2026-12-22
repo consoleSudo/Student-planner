@@ -10,18 +10,21 @@
   --radius-md: 10px;
   --radius-sm: 8px;
 
-  --bg-base: #0a0c10;
-  --bg-surface: #11141b;
-  --bg-elevated: #161a23;
-  --bg-input: #0c0f15;
-  --bg-hover: rgba(255, 255, 255, 0.035);
+/* Backgrounds */
+--bg-base: #ffffff;
+--bg-surface: #ffffff;
+--bg-elevated: #f8fafc;
+--bg-input: #ffffff;
+--bg-hover: #f1f5f9;
 
-  --border: rgba(255, 255, 255, 0.075);
-  --border-strong: rgba(255, 255, 255, 0.14);
+/* Borders */
+--border: #e2e8f0;
+--border-strong: #cbd5e1;
 
-  --text-primary: #eceff4;
-  --text-secondary: #8c96a8;
-  --text-muted: #5d6678;
+/* Text */
+--text-primary: #1e293b;
+--text-secondary: #64748b;
+--text-muted: #94a3b8;
 
   --accent-indigo: #6e7bf2;
   --accent-indigo-hover: #818cf8;
